@@ -4,7 +4,7 @@ import { DIMENSIONS } from '../data/questions';
 import { AuroraText } from './AuroraText';
 
 
-export default function WelcomeModal({ onStart }) {
+export default function WelcomeModal({ onStart, consentAccepted, onConsentChange }) {
   return (
     <div className="max-w-3xl mx-auto space-y-8 animate-in fade-in duration-500 py-6">
       {/* Hero Header */}
@@ -76,11 +76,34 @@ export default function WelcomeModal({ onStart }) {
           </p>
         </div>
 
+        <div className="rounded-2xl border border-slate-700 bg-slate-900/70 p-5 space-y-3">
+          <h2 className="font-bold text-white">Antes de começar</h2>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            O resultado é informativo e não define sua identidade política. Suas respostas e seu progresso
+            ficam salvos neste navegador. Se você solicitar uma análise por IA no final, somente um resumo
+            dos seus eixos, valores escolhidos e pragmatismo será enviado ao Google Gemini para gerar o texto;
+            suas respostas individuais e notas livres não serão enviadas. A IA pode cometer erros.
+          </p>
+          <label className="flex items-start gap-3 text-sm text-slate-200 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={consentAccepted}
+              onChange={(event) => onConsentChange(event.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-indigo-500"
+            />
+            <span>
+              Li e concordo com este aviso e entendo que a análise por IA é opcional e envia o resumo
+              descrito acima ao Google Gemini.
+            </span>
+          </label>
+        </div>
+
         {/* CTA Iniciar */}
         <div className="pt-4 flex justify-center">
           <button
             onClick={onStart}
-            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-indigo-400 text-white font-extrabold text-base tracking-wide transition-all duration-200 active:scale-95 active:brightness-90"
+            disabled={!consentAccepted}
+            className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-indigo-400 text-white font-extrabold text-base tracking-wide transition-all duration-200 active:scale-95 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100"
           >
             Iniciar Questionário
           </button>

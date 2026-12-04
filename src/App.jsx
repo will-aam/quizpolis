@@ -29,6 +29,8 @@ export default function App() {
   const [tradeoffAnswers, setTradeoffAnswers] = useState({});
   const [selectedValues, setSelectedValues] = useState([]);
   const [results, setResults] = useState(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [sessionLoaded, setSessionLoaded] = useState(false);
 
   // Carregar do localStorage se houver progresso prévio
   useEffect(() => {
@@ -36,21 +38,25 @@ export default function App() {
       const saved = localStorage.getItem('quizpolis_session');
       if (saved) {
         const parsed = JSON.parse(saved);
+        if (parsed.consentAccepted === true) setConsentAccepted(true);
         if (parsed.answers) setAnswers(parsed.answers);
         if (parsed.notes) setNotes(parsed.notes);
         if (parsed.tradeoffAnswers) setTradeoffAnswers(parsed.tradeoffAnswers);
         if (parsed.selectedValues) setSelectedValues(parsed.selectedValues);
-        if (parsed.currentScreen) setCurrentScreen(parsed.currentScreen);
+        if (parsed.currentScreen && parsed.consentAccepted === true) setCurrentScreen(parsed.currentScreen);
         if (parsed.currentQuestionIndex !== undefined) setCurrentQuestionIndex(parsed.currentQuestionIndex);
         if (parsed.results) setResults(parsed.results);
       }
     } catch (e) {
       console.warn("Could not load previous session", e);
+    } finally {
+      setSessionLoaded(true);
     }
   }, []);
 
   // Salvar no localStorage conforme o usuário responde e navega
   useEffect(() => {
+    if (!sessionLoaded) return;
     try {
       localStorage.setItem('quizpolis_session', JSON.stringify({ 
         answers, 
@@ -59,14 +65,16 @@ export default function App() {
         selectedValues,
         currentScreen, 
         currentQuestionIndex,
-        results
+        results,
+        consentAccepted
       }));
     } catch (e) {
       // Ignorar erros de quota
     }
-  }, [answers, notes, tradeoffAnswers, selectedValues, currentScreen, currentQuestionIndex, results]);
+  }, [answers, notes, tradeoffAnswers, selectedValues, currentScreen, currentQuestionIndex, results, consentAccepted, sessionLoaded]);
 
   const handleStart = () => {
+    if (!consentAccepted) return;
     setCurrentScreen('quiz');
   };
 
@@ -152,7 +160,11 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
         {currentScreen === 'welcome' && (
-          <WelcomeModal onStart={handleStart} />
+          <WelcomeModal
+            onStart={handleStart}
+            consentAccepted={consentAccepted}
+            onConsentChange={setConsentAccepted}
+          />
         )}
 
         {currentScreen === 'quiz' && currentQuestion && (
@@ -269,7 +281,7 @@ export default function App() {
       {/* Footer minimalista */}
       <footer className="border-t border-slate-900 py-6 px-4 text-center text-xs text-slate-400">
         <p>
-          Quizpolis • Quiz de Alinhamento Político Multidimensional. Todas as análises são processadas localmente e privadamente no seu navegador.
+          Quizpolis • Quiz de Alinhamento Político Multidimensional. O cálculo é feito no navegador; se você pedir uma análise por IA, um resumo dos resultados será enviado ao Google Gemini.
         </p>
       </footer>
     </div>

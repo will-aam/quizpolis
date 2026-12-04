@@ -10,7 +10,8 @@ import {
   Star,
   Activity,
   HelpCircle,
-  RotateCcw
+  RotateCcw,
+  Sparkles
 } from 'lucide-react';
 import { exportToPDF, exportToText, exportToJSON } from '../utils/export_v2';
 import { QUESTIONS } from '../data/questions';
@@ -20,6 +21,9 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
   const [showFullGabarito, setShowFullGabarito] = React.useState(false);
   const [showScrollButton, setShowScrollButton] = React.useState(false);
   const [showCalcModal, setShowCalcModal] = React.useState(false);
+  const [aiInsight, setAiInsight] = React.useState('');
+  const [aiError, setAiError] = React.useState('');
+  const [isGeneratingInsight, setIsGeneratingInsight] = React.useState(false);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -48,6 +52,38 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
       const val = VALUES_LIST.find(item => item.id === v);
       return val ? val.text : v;
     });
+  };
+
+  const handleGenerateInsight = async () => {
+    setIsGeneratingInsight(true);
+    setAiError('');
+    setAiInsight('');
+
+    try {
+      const response = await fetch('/api/gemini-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          dimensions: Object.fromEntries(
+            Object.entries(results.dimensions).map(([key, axis]) => [key, axis.score])
+          ),
+          values: selectedValues,
+          pragmatismScore: results.pragmatism.score,
+          pragmatismLevel: results.pragmatism.style
+        })
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Não foi possível gerar a análise agora.');
+      }
+
+      setAiInsight(data.insight);
+    } catch (error) {
+      setAiError(error.message || 'Não foi possível gerar a análise agora.');
+    } finally {
+      setIsGeneratingInsight(false);
+    }
   };
 
   return (
@@ -163,6 +199,32 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
             })}
           </div>
         </div>
+
+        <section className="bg-slate-900 border border-indigo-500/30 rounded-3xl p-6 sm:p-8 space-y-5">
+          <div>
+            <h2 className="text-xl font-bold text-white mb-2">Uma leitura personalizada com IA</h2>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              O Gemini vai interpretar seus eixos, valores e pragmatismo. Suas respostas individuais e notas
+              livres não são enviadas.
+            </p>
+          </div>
+          <button
+            onClick={handleGenerateInsight}
+            disabled={isGeneratingInsight}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-wait text-white font-semibold text-sm transition-colors"
+          >
+            <Sparkles className="w-4 h-4" />
+            {isGeneratingInsight ? 'Gerando análise...' : aiInsight ? 'Gerar novamente' : 'Gerar análise com Gemini'}
+          </button>
+          {aiError && (
+            <p role="alert" className="text-sm text-rose-300">{aiError}</p>
+          )}
+          {aiInsight && (
+            <div className="rounded-2xl border border-slate-700 bg-slate-950/70 p-5 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
+              {aiInsight}
+            </div>
+          )}
+        </section>
 
         {/* CONTROLES / BOTÕES */}
         <div className="mt-8 pt-6 border-t border-slate-800 flex flex-wrap gap-3 items-center justify-between">
