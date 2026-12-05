@@ -1,61 +1,40 @@
-# Quizpolis — Quiz de Alinhamento Político Multidimensional
+# Quizpolis — entenda suas ideias políticas além da polarização
 
-Aplicação web interativa para avaliação política multidimensional, medindo posicionamento por área temática, grau de coerência/contextualidade e princípios prioritários, com exportação de gabarito e diagnóstico em PDF, TXT e JSON.
+O Quizpolis é uma ferramenta educativa de reflexão sobre política. Ele foi criado como um projeto de estudo sobre alinhamento político e decisões de votação, para ajudar cada pessoa a conhecer melhor suas prioridades e compreender diferentes pontos de vista sem reduzir tudo a uma escolha simples entre dois lados.
 
----
+O questionário apresenta temas e situações do debate público para apoiar a reflexão. Não indica em quem votar, não define a identidade de ninguém e não existe uma resposta certa para o perfil.
 
-## 🚀 Como Executar
+## Como funciona
 
-O projeto foi configurado com **React + Vite + Tailwind CSS**.
+- **Afirmações:** indique seu grau de concordância em uma escala de 1 a 5. A resposta intermediária — “Depende / Intermediária” — pode ser usada quando sua posição varia conforme as circunstâncias; ela não significa necessariamente indecisão.
+- **Cenários:** considere o contexto apresentado e escolha a alternativa que mais se aproxima da sua prioridade.
+- **Valores e dilemas:** selecione princípios importantes para você e reflita sobre situações em que objetivos legítimos podem entrar em conflito.
+- **Resultados:** veja seu perfil em diferentes temas, em vez de depender apenas de um rótulo político geral.
 
-1. **Instalar dependências**:
-   ```bash
-   pnpm install
-   ```
+## Metodologia do cálculo
 
-2. **Rodar o servidor local**:
-   ```bash
-   pnpm run dev
-   ```
-   Acesse no navegador: `http://localhost:3000`
+O resultado reúne **sete dimensões independentes**:
 
-3. **Gerar build de produção**:
-   ```bash
-   pnpm run build
-   ```
+- Economia
+- Distribuição de renda e oportunidades
+- Papel do Estado na oferta de serviços
+- Liberdade individual
+- Segurança e garantias
+- Meio ambiente e desenvolvimento
+- Política fiscal
 
----
+Cada pergunta contribui para uma ou mais dimensões, de acordo com o tema e o sentido da afirmação. As respostas são combinadas e apresentadas em uma escala de 0 a 100; o ponto central representa uma posição intermediária naquele eixo. Por isso, alguém pode ter posições diferentes conforme o assunto — e o resultado mostra essas diferenças.
 
-## 📁 Estrutura do Projeto
+As escolhas em cenários de conflito também ajudam a revelar quais prioridades pesam mais quando há objetivos concorrentes. Respostas intermediárias e alternativas que consideram o contexto podem contribuir para o indicador de pragmatismo. Esse indicador descreve uma tendência de decisão, não mede se uma pessoa está certa, errada ou mais sensata.
 
-```
-quizpolis/
-├── index.html                   # Entry point HTML com tipografia moderna
-├── package.json                 # Dependências e scripts (React, Vite, jsPDF, Lucide)
-├── vite.config.js               # Configuração do Vite
-├── tailwind.config.js           # Paleta de cores e design system
-├── src/
-│   ├── main.jsx                 # Inicialização do React
-│   ├── index.css                # Diretivas Tailwind e estilização base
-│   ├── App.jsx                  # Fluxo suave (Welcome -> Quiz -> Bloco 8 -> Resultado)
-│   ├── data/
-│   │   └── questions.js         # Base completa das 40 questões + Bloco 8 calibradas
-│   ├── utils/
-│   │   ├── scoring.js           # Motor de pontuação, inversão de escala e contextualidade
-│   │   └── export.js            # Geração de Relatório e Gabarito (PDF, TXT, JSON)
-│   └── components/
-│       ├── WelcomeModal.jsx     # Apresentação e instruções da escala Likert (1 a 5)
-│       ├── QuestionCard.jsx     # Card fluido da questão com atalhos de teclado (1-5 e A-D)
-│       ├── Block8Form.jsx       # Interface dos 3 princípios e critérios de decisão
-│       └── ResultsView.jsx      # Diagnóstico visual, síntese, gráficos e gabarito
-└── dist/                        # Build de produção otimizado
-```
+O rótulo geral é apenas um resumo. Para compreender melhor o resultado, observe os eixos, os valores selecionados e as escolhas feitas nos cenários.
 
----
+## Análise opcional com inteligência artificial
 
-## 🎯 Metodologia de Cálculo
+Ao final, é possível solicitar uma interpretação complementar feita pelo Google Gemini. A análise é opcional e não altera as pontuações calculadas pelo questionário.
 
-1. **Inversão de Direção por Questão**: Afirmações pró-mercado ou punitivas recebem pontuação direta (1 a 5), enquanto afirmações pró-intervenção estatal ou garantistas têm sua pontuação invertida (6 - X) para calibração padronizada no espectro.
-2. **Posicionamento por Dimensão**: Médias individuais calculadas por bloco (Economia, Tributação, Segurança, Educação, Saúde, Meio Ambiente e Liberdades).
-3. **Segunda Camada de Contextualidade**: Análise das questões condicionais (7, 8, 20, 21, 27, 32 e 37) para medir se o respondente possui perfil *Pragmático*, *Condicional* ou *Principialista*.
-4. **Gabarito com Download**: Permite ao usuário baixar o diagnóstico e suas respostas completas em PDF diagramado, TXT sumarizado ou JSON.
+Quando solicitada, é enviado um resumo das pontuações dos eixos, dos valores escolhidos, do indicador de pragmatismo e das notas escritas pela pessoa, junto com os enunciados relacionados. As respostas individuais não são enviadas. A interpretação pode conter erros e deve ser lida como um apoio à reflexão, não como uma conclusão definitiva.
+
+## Um convite à reflexão
+
+O Quizpolis busca tornar ideias e dilemas políticos mais compreensíveis, estimular a curiosidade e abrir espaço para conversas com mais nuance. É um projeto educativo e informativo — não é uma pesquisa eleitoral, um diagnóstico científico ou uma recomendação de voto.
