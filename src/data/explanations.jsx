@@ -179,78 +179,57 @@ export const EXPLANATIONS = {
   T6: (
     <div className="space-y-5 text-slate-300 text-sm leading-relaxed">
       <p>
-        Esse cenário compara formas diferentes de lidar com dois problemas ao mesmo tempo: a dívida pública
-        está alta e a infraestrutura precisa de melhorias. As opções B e C buscam investir, mas usam fontes de
-        financiamento e níveis de controle diferentes.
+        O cenário apresenta uma dívida pública elevada e uma infraestrutura que precisa de melhorias. Ele compara
+        três formas de responder. Déficit é quando, em certo período, o governo gasta mais do que arrecada; dívida
+        é o total acumulado de empréstimos e obrigações.
       </p>
 
       <div className="space-y-2">
-        <h3 className="text-indigo-400 font-bold text-base">A. Cortar gastos e adiar investimentos</h3>
+        <h3 className="text-indigo-400 font-bold text-base">A. Cortar gastos e não investir agora</h3>
         <p>
-          O governo prioriza conter a dívida e evita novos investimentos por enquanto. Isso pode ajudar no
-          equilíbrio fiscal, mas também pode deixar a infraestrutura precária por mais tempo e adiar possíveis
-          ganhos de produtividade.
+          Essa opção prioriza limitar os gastos e evitar novos empréstimos no curto prazo. Como consequência,
+          as melhorias na infraestrutura seriam adiadas.
         </p>
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-indigo-400 font-bold text-base">B. Fazer concessões privadas</h3>
+        <h3 className="text-indigo-400 font-bold text-base">B. Realizar concessões privadas</h3>
         <p>
-          O governo concede a uma empresa o direito e a responsabilidade de investir ou operar certos serviços,
-          conforme um contrato. Isso pode atrair capital privado sem o mesmo aumento direto da dívida pública.
-          Exemplos incluem rodovias, ferrovias, portos e saneamento.
+          O governo firma um contrato para que uma empresa privada financie, construa, modernize ou opere uma
+          infraestrutura por determinado período. Exemplos podem incluir rodovias, ferrovias, portos e saneamento.
         </p>
         <p>
-          Não é dinheiro gratuito: o custo pode aparecer em tarifas pagas pelos usuários ou em compromissos
-          previstos no contrato. O resultado depende das regras, da fiscalização e de o projeto também atender
-          necessidades que talvez não sejam muito lucrativas.
+          Nesse modelo, o investimento não é necessariamente pago por empréstimo direto do governo. O contrato
+          pode prever tarifas para os usuários ou obrigações públicas, então o custo e o efeito nas contas do
+          Estado dependem de como a concessão é estruturada.
         </p>
       </div>
 
       <div className="space-y-2">
         <h3 className="text-indigo-400 font-bold text-base">C. Aumentar a dívida para investir</h3>
         <p>
-          O governo toma empréstimos para financiar obras e projetos públicos. Isso pode permitir investimento
-          mais rápido e maior controle público sobre as prioridades, mas aumenta a dívida e os juros que poderão
-          pesar nos orçamentos futuros.
+          O governo toma empréstimos e usa os recursos para financiar obras ou projetos públicos. O Estado define
+          e acompanha os investimentos, e passa a ter mais dívida e pagamentos de juros a considerar nos
+          orçamentos futuros.
         </p>
       </div>
 
       <div className="space-y-2">
-        <h3 className="text-indigo-400 font-bold text-base">Por que B e C parecem próximas?</h3>
+        <h3 className="text-indigo-400 font-bold text-base">Qual é a diferença entre B e C?</h3>
         <p>
-          As duas procuram melhorar a infraestrutura; a diferença principal é quem financia, quem assume os
-          riscos e quem controla a execução. Na prática, um país pode combinar concessões para alguns projetos
-          com investimento público em outros. O cenário pede que você escolha qual caminho priorizaria.
+          Nas duas opções, a infraestrutura pode receber investimento. Em B, uma empresa privada investe e atua
+          de acordo com um contrato; em C, o governo financia o investimento por meio de empréstimos e mantém
+          responsabilidade direta pelo projeto. A divisão de custos, riscos e responsabilidades depende dos
+          detalhes de cada contrato ou projeto.
         </p>
       </div>
 
-      <div className="space-y-4 pt-5 border-t border-slate-800">
-        <h3 className="text-indigo-400 font-bold text-base">Como você pode escolher:</h3>
-
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-2">
-          <span className="font-bold text-emerald-400">Se escolher concessões (B):</span>
-          <p className="italic text-slate-400">
-            “Prefiro atrair investimento privado para obras viáveis, com contratos e fiscalização que protejam
-            o interesse público.”
-          </p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-2">
-          <span className="font-bold text-rose-400">Se escolher dívida pública (C):</span>
-          <p className="italic text-slate-400">
-            “Investimentos urgentes podem justificar mais dívida quando os benefícios futuros forem importantes
-            e o custo puder ser administrado.”
-          </p>
-        </div>
-
-        <div className="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-2">
-          <span className="font-bold text-amber-400">Se ainda estiver entre as duas:</span>
-          <p className="italic text-slate-400">
-            “Considere se prefere limitar o aumento direto da dívida recorrendo a contratos privados, ou manter
-            maior controle público mesmo assumindo novos empréstimos.”
-          </p>
-        </div>
+      <div className="bg-indigo-950/30 border-l-4 border-indigo-500 pl-4 py-3 rounded-r-lg">
+        <p>
+          O cenário não indica uma alternativa correta. Ele diferencia adiar o investimento, financiá-lo por
+          concessão privada ou usar empréstimos públicos. Na prática, governos também podem combinar esses
+          modelos, mas aqui você está indicando qual abordagem mais se aproxima da sua posição.
+        </p>
       </div>
     </div>
   ),

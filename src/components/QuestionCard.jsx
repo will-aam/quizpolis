@@ -14,6 +14,7 @@ export default function QuestionCard({
   question,
   currentIndex,
   totalQuestions,
+  blockTransitionId = 0,
   currentAnswer,
   currentNote,
   onSelectAnswer,
@@ -54,7 +55,14 @@ export default function QuestionCard({
   }, [question, canGoNext, canGoPrev, onSelectAnswer, onNext, onPrev]);
 
   return (
-    <div className="w-full max-w-3xl mx-auto space-y-10 animate-in fade-in duration-500 py-4">
+    <div
+      key={blockTransitionId}
+      className={`w-full max-w-3xl mx-auto space-y-10 py-4 ${
+        blockTransitionId > 0
+          ? 'animate-in fade-in slide-in-from-bottom-5 zoom-in-95 duration-500 motion-reduce:animate-none'
+          : 'animate-in fade-in duration-500'
+      }`}
+    >
 
       {/* Header Minimalista */}
       <header className="space-y-5">

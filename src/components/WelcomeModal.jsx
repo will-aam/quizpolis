@@ -82,7 +82,7 @@ export default function WelcomeModal({ onStart, consentAccepted, onConsentChange
             O resultado é informativo e não define sua identidade política. Suas respostas e seu progresso
             ficam salvos neste navegador. Se você solicitar uma análise por IA no final, um resumo dos seus
             eixos, valores e pragmatismo, junto com as notas curtas que você escreveu e os enunciados das
-            questões correspondentes (até 200 caracteres por nota), será enviado ao Google Gemini. Suas
+            questões correspondentes (até 350 caracteres por nota), será enviado ao Google Gemini. Suas
             respostas individuais não serão enviadas. A IA pode cometer erros.
           </p>
           <label className="flex items-start gap-3 text-sm text-slate-200 cursor-pointer">

@@ -24,6 +24,7 @@ import ResultsViewV2 from './components/ResultsViewV2';
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState('welcome'); // 'welcome' | 'quiz' | 'tradeoffs' | 'values' | 'results'
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [blockTransitionId, setBlockTransitionId] = useState(0);
   const [answers, setAnswers] = useState({});
   const [notes, setNotes] = useState({});
   const [tradeoffAnswers, setTradeoffAnswers] = useState({});
@@ -109,6 +110,9 @@ export default function App() {
 
   const handleNext = () => {
     if (currentQuestionIndex < QUESTIONS.length - 1) {
+      if (QUESTIONS[currentQuestionIndex].block !== QUESTIONS[currentQuestionIndex + 1].block) {
+        setBlockTransitionId(prev => prev + 1);
+      }
       setCurrentQuestionIndex(prev => prev + 1);
     } else {
       setCurrentScreen('tradeoffs');
@@ -118,6 +122,9 @@ export default function App() {
 
   const handlePrev = () => {
     if (currentQuestionIndex > 0) {
+      if (QUESTIONS[currentQuestionIndex].block !== QUESTIONS[currentQuestionIndex - 1].block) {
+        setBlockTransitionId(prev => prev + 1);
+      }
       setCurrentQuestionIndex(prev => prev - 1);
     }
   };
@@ -238,6 +245,7 @@ export default function App() {
               question={currentQuestion}
               currentIndex={currentQuestionIndex}
               totalQuestions={QUESTIONS.length}
+              blockTransitionId={blockTransitionId}
               currentAnswer={answers[currentQuestion.id]}
               currentNote={notes[currentQuestion.id]}
               onSelectAnswer={handleSelectAnswer}

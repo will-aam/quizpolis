@@ -240,7 +240,7 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
           <div>
             <h2 className="text-xl font-bold text-white mb-2">Uma leitura personalizada com IA</h2>
             <p className="text-sm text-slate-400 leading-relaxed">
-              O Gemini vai interpretar seus eixos, valores, pragmatismo e notas curtas (até 200 caracteres por
+              O Gemini vai interpretar seus eixos, valores, pragmatismo e notas curtas (até 350 caracteres por
               questão). Suas respostas individuais não são enviadas.
             </p>
           </div>
