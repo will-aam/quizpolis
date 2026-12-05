@@ -1,3 +1,5 @@
+<img src="./public/quizpolis-icon.svg" alt="Ícone do Quizpolis" width="64" align="right" />
+
 # Quizpolis — entenda suas ideias políticas além da polarização
 
 O Quizpolis é uma ferramenta educativa de reflexão sobre política. Ele foi criado como um projeto de estudo sobre alinhamento político e decisões de votação, para ajudar cada pessoa a conhecer melhor suas prioridades e compreender diferentes pontos de vista sem reduzir tudo a uma escolha simples entre dois lados.

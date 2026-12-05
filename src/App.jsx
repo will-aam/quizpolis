@@ -175,8 +175,17 @@ export default function App() {
         </div>
       )}
 
+      <div
+        role="img"
+        aria-label="Quizpolis"
+        className="fixed top-3 right-3 sm:top-4 sm:right-5 z-40 inline-flex items-center gap-2 rounded-full border border-indigo-400/20 bg-slate-950/85 px-2.5 py-2 text-indigo-300 shadow-lg shadow-slate-950/30 backdrop-blur-md sm:px-3"
+      >
+        <Compass className="h-5 w-5" strokeWidth={2.2} />
+        <span className="hidden md:inline text-sm font-bold tracking-wide text-slate-100">Quizpolis</span>
+      </div>
+
       {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-16 pb-6 sm:py-10 flex flex-col justify-center">
         {currentScreen === 'welcome' && (
           <WelcomeModal
             onStart={handleStart}
