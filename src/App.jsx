@@ -10,7 +10,9 @@ import {
   ChevronRight,
   Info,
   Lock,
-  Check
+  Check,
+  Instagram,
+  Github
 } from 'lucide-react';
 
 import { QUESTIONS, DIMENSIONS, QUESTION_NOTE_MAX_LENGTH } from './data/questions';
@@ -311,6 +313,28 @@ export default function App() {
         <p>
           Quizpolis • Quiz de Alinhamento Político Multidimensional. O cálculo é feito no navegador; se você pedir uma análise por IA, um resumo dos resultados será enviado ao Google Gemini.
         </p>
+        <div className="mt-4 flex items-center justify-center gap-3">
+          <a
+            href="https://www.instagram.com/will.aam/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram de Will Aam"
+            title="Instagram"
+            className="rounded-full border border-slate-800 bg-slate-900 p-2 text-slate-400 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-300"
+          >
+            <Instagram className="h-4 w-4" />
+          </a>
+          <a
+            href="https://github.com/will-aam"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub de Will Aam"
+            title="GitHub"
+            className="rounded-full border border-slate-800 bg-slate-900 p-2 text-slate-400 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-indigo-300"
+          >
+            <Github className="h-4 w-4" />
+          </a>
+        </div>
       </footer>
     </div>
   );
