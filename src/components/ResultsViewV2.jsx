@@ -13,21 +13,26 @@ import {
   RotateCcw,
   Sparkles,
   Copy,
-  Check
+  Check,
+  Image as ImageIcon
 } from 'lucide-react';
-import { exportToPDF, exportToText, exportToJSON } from '../utils/export_v2';
+import { exportToPDF, exportToImage, exportToText, exportToJSON } from '../utils/export_v2';
 import { QUESTIONS, QUESTION_NOTE_MAX_LENGTH } from '../data/questions';
 import { VALUES_LIST } from '../data/dimensionsMap';
 
 export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAnswers, selectedValues, onRestart }) {
+  const reportContentRef = React.useRef(null);
   const [showFullGabarito, setShowFullGabarito] = React.useState(false);
   const [showScrollButton, setShowScrollButton] = React.useState(false);
   const [showCalcModal, setShowCalcModal] = React.useState(false);
   const [showRestartModal, setShowRestartModal] = React.useState(false);
   const [aiInsight, setAiInsight] = React.useState('');
+  const [includeAiInExport, setIncludeAiInExport] = React.useState(true);
   const [aiError, setAiError] = React.useState('');
   const [isGeneratingInsight, setIsGeneratingInsight] = React.useState(false);
   const [copyState, setCopyState] = React.useState('');
+  const [isExportingReport, setIsExportingReport] = React.useState(false);
+  const [reportExportError, setReportExportError] = React.useState('');
 
   React.useEffect(() => {
     if (!showRestartModal) return undefined;
@@ -101,10 +106,33 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
       }
 
       setAiInsight(data.insight);
+      setIncludeAiInExport(true);
     } catch (error) {
       setAiError(error.message || 'Não foi possível gerar a análise agora.');
     } finally {
       setIsGeneratingInsight(false);
+    }
+  };
+
+  const handleExportPdf = () => {
+    setReportExportError('');
+    try {
+      const insightToExport = includeAiInExport ? aiInsight : '';
+      exportToPDF(results, answers, notes, tradeoffAnswers, selectedValues, false, 'Participante', insightToExport);
+    } catch (error) {
+      setReportExportError(error.message || 'Não foi possível gerar o PDF.');
+    }
+  };
+
+  const handleExportImage = async () => {
+    setIsExportingReport(true);
+    setReportExportError('');
+    try {
+      await exportToImage(reportContentRef.current, includeAiInExport && Boolean(aiInsight));
+    } catch (error) {
+      setReportExportError(error.message || 'Não foi possível gerar a imagem do relatório.');
+    } finally {
+      setIsExportingReport(false);
     }
   };
 
@@ -124,7 +152,7 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 pb-16">
-      <div id="report-content" className="space-y-8">
+      <div id="report-content" ref={reportContentRef} className="space-y-8">
         
         {/* CABEÇALHO DO PERFIL */}
         <div className="bg-transparent sm:bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border-none sm:border border-indigo-500/30 rounded-none sm:rounded-3xl p-2 sm:p-10 relative overflow-hidden">
@@ -247,20 +275,21 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
           <button
             onClick={handleGenerateInsight}
             disabled={isGeneratingInsight}
+            data-html2canvas-ignore="true"
             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-wait text-white font-semibold text-sm transition-colors"
           >
             <Sparkles className="w-4 h-4" />
             {isGeneratingInsight ? 'Gerando análise...' : aiInsight ? 'Gerar novamente' : 'Gerar análise com Gemini'}
           </button>
           {aiError && (
-            <p role="alert" className="text-sm text-rose-300">{aiError}</p>
+            <p role="alert" data-html2canvas-ignore="true" className="text-sm text-rose-300">{aiError}</p>
           )}
           {aiInsight && (
-            <div className="rounded-2xl border border-slate-700 bg-slate-950/70 p-5 sm:p-6">
+          <div id="ai-insight-content" className="rounded-2xl border border-slate-700 bg-slate-950/70 p-5 sm:p-6">
               <div className="select-text text-sm sm:text-base text-slate-200 leading-7 whitespace-pre-wrap">
                 {aiInsight}
               </div>
-              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-4">
+              <div data-html2canvas-ignore="true" className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-4">
                 <button
                   type="button"
                   onClick={handleCopyInsight}
@@ -280,15 +309,46 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
         </section>
 
         {/* CONTROLES / BOTÕES */}
-        <div className="mt-8 pt-6 border-t border-slate-800 flex flex-wrap gap-3 items-center justify-between">
-          <div className="flex flex-wrap gap-2.5">
-            <button
-              onClick={() => exportToPDF(results, answers, notes, tradeoffAnswers, selectedValues, false)}
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Download className="w-4 h-4" />
-              Baixar Relatório 
-            </button>
+        <div data-html2canvas-ignore="true" className="mt-8 pt-6 border-t border-slate-800 flex flex-wrap gap-3 items-center justify-between">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-200">
+              <Download className="w-4 h-4 text-indigo-400" />
+              Baixar relatório{aiInsight ? includeAiInExport ? ' com análise IA' : ' sem análise IA' : ''}
+            </div>
+            {aiInsight && (
+              <label className="inline-flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeAiInExport}
+                  onChange={(event) => setIncludeAiInExport(event.target.checked)}
+                  className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500"
+                />
+                Incluir análise do Gemini no arquivo
+              </label>
+            )}
+            <div className="flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={handleExportPdf}
+                disabled={isExportingReport || isGeneratingInsight}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-wait text-white font-semibold text-sm transition-all"
+              >
+                <FileText className="w-4 h-4" />
+                PDF{aiInsight && includeAiInExport ? ' + IA' : ''}
+              </button>
+              <button
+                type="button"
+                onClick={handleExportImage}
+                disabled={isExportingReport || isGeneratingInsight}
+                className="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-wait text-slate-200 font-semibold text-sm transition-all"
+              >
+                <ImageIcon className="w-4 h-4" />
+                PNG{aiInsight && includeAiInExport ? ' + IA' : ''}
+              </button>
+            </div>
+            {reportExportError && (
+              <p role="alert" className="text-sm text-rose-300">{reportExportError}</p>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

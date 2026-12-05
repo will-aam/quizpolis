@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf";
 import { QUESTIONS } from "../data/questions.js";
 import { VALUES_LIST } from "../data/dimensionsMap.js";
 
-export function createReportPdfDocument(results, answers, notes = {}, tradeoffAnswers = {}, selectedValues = [], includeGabarito = true, participantName = "Participante") {
+export function createReportPdfDocument(results, answers, notes = {}, tradeoffAnswers = {}, selectedValues = [], includeGabarito = true, participantName = "Participante", aiInsight = "") {
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -207,12 +207,115 @@ export function createReportPdfDocument(results, answers, notes = {}, tradeoffAn
   doc.text("QUIZPOLIS  |  Relatorio informativo baseado nas respostas deste questionario.", margin, footerY);
   doc.text("1", pageWidth - margin, footerY, { align: "right" });
 
+  if (typeof aiInsight === "string" && aiInsight.trim()) {
+    let pageNumber = 2;
+    const drawInsightHeader = () => {
+      setFillColor(palette.deepPurple);
+      doc.rect(0, 0, pageWidth, 39, "F");
+      setFillColor([126, 87, 194]);
+      doc.rect(0, 0, 4, 39, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(15);
+      setTextColor(palette.white);
+      doc.text("QUIZPOLIS", margin, 15);
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      setTextColor([224, 213, 244]);
+      doc.text("ANALISE PERSONALIZADA COM IA", margin, 24);
+      doc.setFontSize(8);
+      setTextColor([198, 180, 226]);
+      doc.text(`${dateText}  |  ${participantName}`, margin, 31);
+    };
+    const drawInsightFooter = () => {
+      setDrawColor(palette.border);
+      doc.setLineWidth(0.25);
+      doc.line(margin, footerY - 4, pageWidth - margin, footerY - 4);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7);
+      setTextColor(palette.muted);
+      doc.text("QUIZPOLIS  |  Interpretacao gerada por IA; pode conter imprecisoes.", margin, footerY);
+      doc.text(String(pageNumber), pageWidth - margin, footerY, { align: "right" });
+    };
+
+    doc.addPage();
+    drawInsightHeader();
+    let cursorY = 51;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    setTextColor(palette.ink);
+
+    aiInsight.trim().split(/\r?\n/).forEach((paragraph) => {
+      if (!paragraph.trim()) {
+        cursorY += 3;
+        return;
+      }
+
+      const lines = doc.splitTextToSize(paragraph.trim(), contentWidth);
+      lines.forEach((line) => {
+        if (cursorY > footerY - 13) {
+          drawInsightFooter();
+          doc.addPage();
+          pageNumber += 1;
+          drawInsightHeader();
+          cursorY = 51;
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          setTextColor(palette.ink);
+        }
+        doc.text(line, margin, cursorY);
+        cursorY += 5;
+      });
+      cursorY += 2;
+    });
+
+    drawInsightFooter();
+  }
+
   return doc;
 }
 
-export function exportToPDF(results, answers, notes = {}, tradeoffAnswers = {}, selectedValues = [], includeGabarito = true, participantName = "Participante") {
-  const doc = createReportPdfDocument(results, answers, notes, tradeoffAnswers, selectedValues, includeGabarito, participantName);
+export function exportToPDF(results, answers, notes = {}, tradeoffAnswers = {}, selectedValues = [], includeGabarito = true, participantName = "Participante", aiInsight = "") {
+  const doc = createReportPdfDocument(results, answers, notes, tradeoffAnswers, selectedValues, includeGabarito, participantName, aiInsight);
   doc.save(`Quizpolis_Relatorio_V2_${new Date().getTime()}.pdf`);
+}
+
+export async function exportToImage(element, includeAiInsight = true) {
+  if (!element || typeof element.getBoundingClientRect !== "function") {
+    throw new Error("Não foi possível localizar o relatório para exportar.");
+  }
+
+  const { default: html2canvas } = await import("html2canvas");
+  const canvas = await html2canvas(element, {
+    backgroundColor: "#020617",
+    logging: false,
+    scale: 2,
+    useCORS: true,
+    windowWidth: 1024,
+    onclone: (clonedDocument) => {
+      const clonedReport = clonedDocument.getElementById("report-content");
+      if (clonedReport) {
+        clonedReport.style.width = "896px";
+        clonedReport.style.maxWidth = "896px";
+      }
+      if (!includeAiInsight) {
+        clonedDocument.getElementById("ai-insight-content")?.remove();
+      }
+    }
+  });
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob((result) => {
+      if (result) resolve(result);
+      else reject(new Error("Não foi possível criar o arquivo de imagem."));
+    }, "image/png");
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Quizpolis_Relatorio_V2_${Date.now()}.png`;
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function exportToText(results, answers, notes, tradeoffAnswers, selectedValues) {
