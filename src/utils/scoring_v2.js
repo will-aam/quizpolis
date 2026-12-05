@@ -1,4 +1,5 @@
 import { NEW_AXES, QUESTION_MAPPING, TRADE_OFF_QUESTIONS } from '../data/dimensionsMap';
+import { QUESTIONS } from '../data/questions';
 
 export function calculateQuizResultsV2(answers, tradeoffAnswers = {}, selectedValues = []) {
   let axisScores = {};
@@ -14,9 +15,16 @@ export function calculateQuizResultsV2(answers, tradeoffAnswers = {}, selectedVa
 
   // 1. Processar as 40 perguntas de posição (Escala 1 a 5)
   Object.keys(answers).forEach(qId => {
-    const score = answers[qId]; // 1 a 5
     const mapping = QUESTION_MAPPING[qId];
     if (!mapping) return;
+
+    const question = QUESTIONS.find(item => item.id === Number(qId));
+    const answer = answers[qId];
+    const selectedOption = question?.type === 'scenario'
+      ? question.options.find(option => option.id === answer)
+      : null;
+    const score = question?.type === 'scenario' ? selectedOption?.score : Number(answer);
+    if (!Number.isFinite(score) || score < 1 || score > 5) return;
 
     if (mapping.type === 'position' || mapping.type === 'contextual' || mapping.type === 'trade-off') {
       // Normaliza de 1 a 5 para -1.0 a +1.0 (onde 3 é 0)
@@ -101,7 +109,9 @@ export function calculateQuizResultsV2(answers, tradeoffAnswers = {}, selectedVa
 
   // 4. Calcular o Índice de Pragmatismo e Consistência (0-100)
   // O divisor é ajustado para que nem todo mundo seja 100% pragmático.
-  const pragmatismIndex = Math.min(100, Math.round((pragmatismScore / (pragmatismCount * 0.6)) * 100));
+  const pragmatismIndex = pragmatismCount > 0
+    ? Math.min(100, Math.round((pragmatismScore / (pragmatismCount * 0.6)) * 100))
+    : 50;
   
   let pragmatismStyle = "Flexível/Contextual";
   if (pragmatismIndex < 35) pragmatismStyle = "Ideologicamente Consistente";
@@ -109,7 +119,7 @@ export function calculateQuizResultsV2(answers, tradeoffAnswers = {}, selectedVa
   else if (pragmatismIndex > 80) pragmatismStyle = "Altamente Pragmático";
 
   // 5. Gerar o Rótulo Final Derivado (Ex: Centro-direita pragmático)
-  const generalAvg = totalRight / totalCount;
+  const generalAvg = totalCount > 0 ? totalRight / totalCount : 50;
   let posLabel = "Centro";
   if (generalAvg > 55 && generalAvg <= 65) posLabel = "Centro-direita";
   else if (generalAvg > 65) posLabel = "Direita";

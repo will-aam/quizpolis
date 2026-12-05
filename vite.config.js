@@ -28,7 +28,7 @@ function geminiApiDevPlugin() {
         try {
           for await (const chunk of request) {
             body += chunk.toString();
-            if (body.length > 8192) {
+            if (body.length > 32768) {
               request.resume();
               response.statusCode = 413;
               response.setHeader('Content-Type', 'application/json');

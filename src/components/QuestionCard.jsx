@@ -7,7 +7,7 @@ import {
   HelpCircle,
   X
 } from 'lucide-react';
-import { LIKERT_OPTIONS, DIMENSIONS } from '../data/questions';
+import { LIKERT_OPTIONS, DIMENSIONS, QUESTION_NOTE_MAX_LENGTH } from '../data/questions';
 import { EXPLANATIONS } from '../data/explanations.jsx';
 
 export default function QuestionCard({
@@ -153,27 +153,31 @@ export default function QuestionCard({
       </section>
 
       {/* Notas / Justificativa Minimalista */}
-      <section className="pt-4">
-        <label htmlFor={`notes-${question.id}`} className="group flex flex-col gap-3 cursor-text">
-          <div className="flex items-center gap-2 text-slate-500 group-focus-within:text-indigo-400 transition-colors">
+      <section className="pt-4 space-y-3">
+        <label htmlFor={`notes-${question.id}`} className="flex items-center gap-2 text-slate-500">
             <MessageSquarePlus className="w-4 h-4" />
-            <span className="text-xs font-bold uppercase tracking-widest">
-              Adicionar Nota (Opcional)
-            </span>
-          </div>
-          <textarea
-            id={`notes-${question.id}`}
-            rows={1}
-            value={currentNote || ''}
-            onChange={(e) => onSaveNote && onSaveNote(e.target.value)}
-            placeholder="Escreva aqui qualquer contexto adicional..."
-            className="w-full bg-transparent border-b border-slate-800 focus:border-indigo-500 py-3 text-sm sm:text-base text-slate-200 placeholder:text-slate-700 focus:outline-none transition-colors resize-none overflow-hidden min-h-[44px]"
-            onInput={(e) => {
-              e.target.style.height = 'auto';
-              e.target.style.height = e.target.scrollHeight + 'px';
-            }}
-          />
+          <span className="text-xs font-bold uppercase tracking-widest">
+            Adicionar Nota (Opcional)
+          </span>
         </label>
+        <textarea
+          id={`notes-${question.id}`}
+          rows={2}
+          maxLength={QUESTION_NOTE_MAX_LENGTH}
+          value={currentNote || ''}
+          onChange={(e) => onSaveNote && onSaveNote(e.target.value.slice(0, QUESTION_NOTE_MAX_LENGTH))}
+          placeholder="Acrescente um contexto curto, se desejar..."
+          aria-describedby={`notes-help-${question.id} notes-count-${question.id}`}
+          className="w-full rounded-xl border border-slate-800 bg-slate-900/50 px-4 py-3 text-sm sm:text-base leading-relaxed text-slate-200 placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500/30 transition-colors resize-y min-h-[72px]"
+        />
+        <div className="flex items-start justify-between gap-4 text-xs text-slate-500">
+          <span id={`notes-help-${question.id}`}>
+            A IA poderá usar esta nota quando você solicitar a análise.
+          </span>
+          <span id={`notes-count-${question.id}`} aria-live="polite" className="shrink-0 tabular-nums">
+            {(currentNote || '').length}/{QUESTION_NOTE_MAX_LENGTH}
+          </span>
+        </div>
       </section>
 
       {/* Navegação */}

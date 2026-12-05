@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import { ArrowRight, ArrowLeft, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { ArrowRight, ArrowLeft, CheckCircle2, HelpCircle, ShieldAlert, X } from 'lucide-react';
 import { TRADE_OFF_QUESTIONS } from '../data/dimensionsMap';
+import { EXPLANATIONS } from '../data/explanations.jsx';
 
 export default function TradeoffsForm({ tradeoffAnswers, onAnswer, onNext, onPrev }) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [showExplanation, setShowExplanation] = useState(false);
 
   const currentQ = TRADE_OFF_QUESTIONS[currentIndex];
+  const explanation = EXPLANATIONS[currentQ.id];
   const hasAnswered = !!tradeoffAnswers[currentQ.id];
 
   const handleNext = () => {
     if (currentIndex < TRADE_OFF_QUESTIONS.length - 1) {
+      setShowExplanation(false);
       setCurrentIndex(currentIndex + 1);
       window.scrollTo(0, 0);
     } else {
@@ -19,6 +23,7 @@ export default function TradeoffsForm({ tradeoffAnswers, onAnswer, onNext, onPre
 
   const handlePrev = () => {
     if (currentIndex > 0) {
+      setShowExplanation(false);
       setCurrentIndex(currentIndex - 1);
       window.scrollTo(0, 0);
     } else {
@@ -45,6 +50,19 @@ export default function TradeoffsForm({ tradeoffAnswers, onAnswer, onNext, onPre
         <h3 className="text-xl sm:text-2xl font-bold text-white mb-8 leading-snug">
           {currentQ.text}
         </h3>
+
+        {explanation && (
+          <div className="mb-8 -mt-4">
+            <button
+              type="button"
+              onClick={() => setShowExplanation(true)}
+              className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-400 hover:bg-indigo-500/20 hover:text-indigo-300 border border-indigo-500/20 transition-colors text-xs font-bold uppercase tracking-wider"
+            >
+              <HelpCircle className="w-4 h-4" />
+              Entenda o cenário
+            </button>
+          </div>
+        )}
 
         <div className="space-y-3 mb-10">
           {currentQ.options.map((opt) => {
@@ -96,6 +114,44 @@ export default function TradeoffsForm({ tradeoffAnswers, onAnswer, onNext, onPre
           </button>
         </div>
       </div>
+
+      {showExplanation && explanation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tradeoff-explanation-title"
+            className="bg-slate-900 sm:border border-slate-700 sm:rounded-2xl p-6 sm:p-8 w-full h-full sm:h-auto sm:max-h-[85vh] max-w-3xl overflow-y-auto space-y-6 shadow-2xl relative"
+          >
+            <button
+              type="button"
+              onClick={() => setShowExplanation(false)}
+              aria-label="Fechar explicação"
+              className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3 text-indigo-400">
+              <HelpCircle className="w-6 h-6" />
+              <h2 id="tradeoff-explanation-title" className="text-xl font-bold text-white">
+                Entenda o cenário
+              </h2>
+            </div>
+
+            <div className="mt-4">{explanation}</div>
+
+            <div className="pt-6 mt-6 flex justify-end border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setShowExplanation(false)}
+                className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-all w-full sm:w-auto text-center"
+              >
+                Voltar para o cenário
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

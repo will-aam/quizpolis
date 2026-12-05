@@ -11,19 +11,34 @@ import {
   Activity,
   HelpCircle,
   RotateCcw,
-  Sparkles
+  Sparkles,
+  Copy,
+  Check
 } from 'lucide-react';
 import { exportToPDF, exportToText, exportToJSON } from '../utils/export_v2';
-import { QUESTIONS } from '../data/questions';
+import { QUESTIONS, QUESTION_NOTE_MAX_LENGTH } from '../data/questions';
 import { VALUES_LIST } from '../data/dimensionsMap';
 
 export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAnswers, selectedValues, onRestart }) {
   const [showFullGabarito, setShowFullGabarito] = React.useState(false);
   const [showScrollButton, setShowScrollButton] = React.useState(false);
   const [showCalcModal, setShowCalcModal] = React.useState(false);
+  const [showRestartModal, setShowRestartModal] = React.useState(false);
   const [aiInsight, setAiInsight] = React.useState('');
   const [aiError, setAiError] = React.useState('');
   const [isGeneratingInsight, setIsGeneratingInsight] = React.useState(false);
+  const [copyState, setCopyState] = React.useState('');
+
+  React.useEffect(() => {
+    if (!showRestartModal) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setShowRestartModal(false);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showRestartModal]);
 
   React.useEffect(() => {
     const handleScroll = () => {
@@ -58,6 +73,7 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
     setIsGeneratingInsight(true);
     setAiError('');
     setAiInsight('');
+    setCopyState('');
 
     try {
       const response = await fetch('/api/gemini-summary', {
@@ -69,7 +85,13 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
           ),
           values: selectedValues,
           pragmatismScore: results.pragmatism.score,
-          pragmatismLevel: results.pragmatism.style
+          pragmatismLevel: results.pragmatism.style,
+          notes: Object.entries(notes)
+            .filter(([, text]) => typeof text === 'string' && text.trim())
+            .map(([questionId, text]) => ({
+              questionId: Number(questionId),
+              text: text.slice(0, QUESTION_NOTE_MAX_LENGTH)
+            }))
         })
       });
       const data = await response.json();
@@ -83,6 +105,20 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
       setAiError(error.message || 'Não foi possível gerar a análise agora.');
     } finally {
       setIsGeneratingInsight(false);
+    }
+  };
+
+  const handleCopyInsight = async () => {
+    if (!navigator.clipboard?.writeText) {
+      setCopyState('unsupported');
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(aiInsight);
+      setCopyState('copied');
+    } catch (error) {
+      setCopyState('error');
     }
   };
 
@@ -204,8 +240,8 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
           <div>
             <h2 className="text-xl font-bold text-white mb-2">Uma leitura personalizada com IA</h2>
             <p className="text-sm text-slate-400 leading-relaxed">
-              O Gemini vai interpretar seus eixos, valores e pragmatismo. Suas respostas individuais e notas
-              livres não são enviadas.
+              O Gemini vai interpretar seus eixos, valores, pragmatismo e notas curtas (até 200 caracteres por
+              questão). Suas respostas individuais não são enviadas.
             </p>
           </div>
           <button
@@ -220,8 +256,25 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
             <p role="alert" className="text-sm text-rose-300">{aiError}</p>
           )}
           {aiInsight && (
-            <div className="rounded-2xl border border-slate-700 bg-slate-950/70 p-5 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
-              {aiInsight}
+            <div className="rounded-2xl border border-slate-700 bg-slate-950/70 p-5 sm:p-6">
+              <div className="select-text text-sm sm:text-base text-slate-200 leading-7 whitespace-pre-wrap">
+                {aiInsight}
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-800 pt-4">
+                <button
+                  type="button"
+                  onClick={handleCopyInsight}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/10"
+                >
+                  {copyState === 'copied' ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                  {copyState === 'copied' ? 'Copiado' : 'Copiar interpretação'}
+                </button>
+                <span aria-live="polite" className="text-xs text-slate-400">
+                  {copyState === 'copied' && 'Texto copiado para a área de transferência.'}
+                  {copyState === 'unsupported' && 'Selecione o texto da interpretação para copiá-lo.'}
+                  {copyState === 'error' && 'Não foi possível copiar automaticamente. Selecione o texto para copiá-lo.'}
+                </span>
+              </div>
             </div>
           )}
         </section>
@@ -247,7 +300,7 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
               Como o cálculo é feito?
             </button>
             <button
-              onClick={onRestart}
+              onClick={() => setShowRestartModal(true)}
               className="inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800/50 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -293,6 +346,48 @@ export default function ResultsViewV2({ results, answers, notes = {}, tradeoffAn
             <div className="pt-2 flex justify-end">
               <button onClick={() => setShowCalcModal(false)} className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium transition-all">
                 Entendi
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRestartModal && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowRestartModal(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="restart-modal-title"
+            aria-describedby="restart-modal-description"
+            className="w-full max-w-md rounded-3xl border border-slate-700 bg-slate-900 p-6 sm:p-8 shadow-2xl animate-in zoom-in-95 duration-200"
+          >
+            <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-300">
+              <RotateCcw className="h-6 w-6" />
+            </div>
+            <h2 id="restart-modal-title" className="text-xl font-bold text-white">
+              Refazer o questionário?
+            </h2>
+            <p id="restart-modal-description" className="mt-3 text-sm leading-relaxed text-slate-300">
+              Suas respostas e o resultado atual serão apagados, e você voltará ao início. Essa ação não pode ser desfeita.
+            </p>
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button
+                autoFocus
+                onClick={() => setShowRestartModal(false)}
+                className="rounded-xl border border-slate-700 px-5 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={onRestart}
+                className="rounded-xl bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-500"
+              >
+                Sim, refazer
               </button>
             </div>
           </div>

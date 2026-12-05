@@ -13,7 +13,7 @@ import {
   Check
 } from 'lucide-react';
 
-import { QUESTIONS, DIMENSIONS } from './data/questions';
+import { QUESTIONS, DIMENSIONS, QUESTION_NOTE_MAX_LENGTH } from './data/questions';
 import { calculateQuizResultsV2 } from './utils/scoring_v2';
 import WelcomeModal from './components/WelcomeModal';
 import QuestionCard from './components/QuestionCard';
@@ -40,12 +40,25 @@ export default function App() {
         const parsed = JSON.parse(saved);
         if (parsed.consentAccepted === true) setConsentAccepted(true);
         if (parsed.answers) setAnswers(parsed.answers);
-        if (parsed.notes) setNotes(parsed.notes);
+        if (parsed.notes && typeof parsed.notes === 'object' && !Array.isArray(parsed.notes)) {
+          setNotes(Object.fromEntries(
+            Object.entries(parsed.notes).map(([questionId, note]) => [
+              questionId,
+              typeof note === 'string' ? note.slice(0, QUESTION_NOTE_MAX_LENGTH) : ''
+            ])
+          ));
+        }
         if (parsed.tradeoffAnswers) setTradeoffAnswers(parsed.tradeoffAnswers);
         if (parsed.selectedValues) setSelectedValues(parsed.selectedValues);
         if (parsed.currentScreen && parsed.consentAccepted === true) setCurrentScreen(parsed.currentScreen);
         if (parsed.currentQuestionIndex !== undefined) setCurrentQuestionIndex(parsed.currentQuestionIndex);
-        if (parsed.results) setResults(parsed.results);
+        if (parsed.results) {
+          setResults(calculateQuizResultsV2(
+            parsed.answers || {},
+            parsed.tradeoffAnswers || {},
+            parsed.selectedValues || []
+          ));
+        }
       }
     } catch (e) {
       console.warn("Could not load previous session", e);
@@ -90,7 +103,7 @@ export default function App() {
     const q = QUESTIONS[currentQuestionIndex];
     setNotes(prev => ({
       ...prev,
-      [q.id]: text
+      [q.id]: text.slice(0, QUESTION_NOTE_MAX_LENGTH)
     }));
   };
 
@@ -127,16 +140,14 @@ export default function App() {
   };
 
   const handleRestart = () => {
-    if (window.confirm("Deseja realmente reiniciar o quiz? Suas respostas atuais serão apagadas.")) {
-      setAnswers({});
-      setNotes({});
-      setTradeoffAnswers({});
-      setSelectedValues([]);
-      setResults(null);
-      setCurrentQuestionIndex(0);
-      setCurrentScreen('welcome');
-      localStorage.removeItem('quizpolis_session');
-    }
+    setAnswers({});
+    setNotes({});
+    setTradeoffAnswers({});
+    setSelectedValues([]);
+    setResults(null);
+    setCurrentQuestionIndex(0);
+    setCurrentScreen('welcome');
+    localStorage.removeItem('quizpolis_session');
   };
 
   const totalQuestions = QUESTIONS.length;
@@ -145,7 +156,7 @@ export default function App() {
   const currentQuestion = QUESTIONS[currentQuestionIndex];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans select-none relative">
+    <div className="min-h-screen flex flex-col bg-slate-950 text-slate-100 font-sans relative">
       
       {/* Barra de Progresso Global (visível apenas durante o quiz) */}
       {(currentScreen === 'quiz' || currentScreen === 'tradeoffs' || currentScreen === 'values') && (

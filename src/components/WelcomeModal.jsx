@@ -80,9 +80,10 @@ export default function WelcomeModal({ onStart, consentAccepted, onConsentChange
           <h2 className="font-bold text-white">Antes de começar</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
             O resultado é informativo e não define sua identidade política. Suas respostas e seu progresso
-            ficam salvos neste navegador. Se você solicitar uma análise por IA no final, somente um resumo
-            dos seus eixos, valores escolhidos e pragmatismo será enviado ao Google Gemini para gerar o texto;
-            suas respostas individuais e notas livres não serão enviadas. A IA pode cometer erros.
+            ficam salvos neste navegador. Se você solicitar uma análise por IA no final, um resumo dos seus
+            eixos, valores e pragmatismo, junto com as notas curtas que você escreveu e os enunciados das
+            questões correspondentes (até 200 caracteres por nota), será enviado ao Google Gemini. Suas
+            respostas individuais não serão enviadas. A IA pode cometer erros.
           </p>
           <label className="flex items-start gap-3 text-sm text-slate-200 cursor-pointer">
             <input
@@ -92,8 +93,8 @@ export default function WelcomeModal({ onStart, consentAccepted, onConsentChange
               className="mt-1 h-4 w-4 shrink-0 accent-indigo-500"
             />
             <span>
-              Li e concordo com este aviso e entendo que a análise por IA é opcional e envia o resumo
-              descrito acima ao Google Gemini.
+              Li e concordo com este aviso e entendo que a análise por IA é opcional e envia os dados
+              descritos acima ao Google Gemini.
             </span>
           </label>
         </div>

@@ -1,5 +1,7 @@
 // Dados das questões do Quiz Político Multidimensional
 
+export const QUESTION_NOTE_MAX_LENGTH = 200;
+
 export const DIMENSIONS = {
   ECONOMY: {
     id: "economy",
